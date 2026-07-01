@@ -1,0 +1,37 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
+
+class Category extends Model
+{
+    protected $fillable = [
+        'name',
+        'slug',
+        'sort_order',
+    ];
+
+    protected static function booted(): void
+    {
+        static::creating(function (Category $category) {
+            if (empty($category->slug)) {
+                $category->slug = Str::slug($category->name);
+            }
+        });
+
+        static::saved(function () {
+            Ebook::incrementCacheVersion();
+        });
+
+        static::deleted(function () {
+            Ebook::incrementCacheVersion();
+        });
+    }
+
+    public function ebooks()
+    {
+        return $this->hasMany(Ebook::class, 'category_id');
+    }
+}

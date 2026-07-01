@@ -1,0 +1,7 @@
+.git
+node_modules
+storage/app/private
+storage/logs
+bootstrap/cache
+vendor
+*.log
